@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profit Pro - Free Profit Margin Calculator</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom range slider styling */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -6px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #dbeafe;
+            border-radius: 2px;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        /* Hide number input spinners */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-brand-600 text-white p-2 rounded-lg">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight text-slate-900">Profit Pro</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <select id="currencySelector" onchange="updateCurrency()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-brand-500 focus:border-brand-500 block p-2 cursor-pointer font-medium">
+                        <option value="USD" selected>USD ($)</option>
+                        <option value="PHP">PHP (₱)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="JPY">JPY (¥)</option>
+                        <option value="CAD">CAD ($)</option>
+                        <option value="AUD">AUD ($)</option>
+                        <option value="INR">INR (₹)</option>
+                        <option value="BRL">BRL (R$)</option>
+                    </select>
+                    <a href="#" onclick="window.print()" class="text-slate-500 hover:text-brand-600 transition-colors">
+                        <i class="fa-solid fa-print text-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="text-center mb-10">
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Calculate Your True Profit</h1>
+                <p class="text-slate-500 max-w-2xl mx-auto">Enter your product costs and selling price below to instantly see your profit margins, ROI, and break-even analysis.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Input Section -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- Basic Costs Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                        <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-tag text-brand-500"></i> Product Details
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <!-- Cost Price -->
+                            <div class="relative">
+                                <label class="block text-sm font-medium text-slate-600 mb-1">Cost per Item (COGS)</label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                        <span class="text-slate-400 sm:text-sm currency-symbol">$</span>
+                                    </div>
+                                    <input type="number" id="costPrice" class="block w-full rounded-lg border-slate-300 pl-7 py-3 text-slate-900 placeholder:text-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm bg-slate-50 border transition-all" placeholder="0.00" oninput="calculate()">
+                                </div>
+                            </div>
+
+                            <!-- Selling Price -->
+                            <div class="relative">
+                                <label class="block text-sm font-medium text-slate-600 mb-1">Selling Price</label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                        <span class="text-slate-400 sm:text-sm currency-symbol">$</span>
+                                    </div>
+                                    <input type="number" id="sellingPrice" class="block w-full rounded-lg border-slate-300 pl-7 py-3 text-slate-900 placeholder:text-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm bg-slate-50 border transition-all" placeholder="0.00" oninput="calculate()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quantity Slider -->
+                        <div class="mt-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-sm font-medium text-slate-600">Quantity Sold</label>
+                                <input type="number" id="quantityInput" class="w-20 text-right text-sm border-0 bg-transparent font-semibold text-brand-600 focus:ring-0 p-0" value="1" oninput="syncQuantity('input')">
+                            </div>
+                            <input type="range" id="quantitySlider" min="1" max="1000" value="1" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="syncQuantity('slider')">
+                            <div class="flex justify-between text-xs text-slate-400 mt-1">
+                                <span>1</span>
+                                <span>500</span>
+                                <span>1000+</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Expenses Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                        <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-truck-fast text-brand-500"></i> Operational Expenses
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <!-- Shipping -->
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 shrink-0">
+                                    <i class="fa-solid fa-box"></i>
+                                </div>
+                                <div class="flex-grow">
+                                    <label class="block text-sm font-medium text-slate-700">Shipping Cost</label>
+                                    <p class="text-xs text-slate-400">Per unit or total</p>
+                                </div>
+                                <div class="relative w-32">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <span class="text-slate-400 text-sm currency-symbol">$</span>
+                                    </div>
+                                    <input type="number" id="shippingCost" class="block w-full rounded-lg border-slate-300 pl-7 py-2 text-sm focus:ring-brand-500 focus:border-brand-500 border bg-slate-50" placeholder="0.00" oninput="calculate()">
+                                </div>
+                            </div>
+
+                            <!-- Marketing -->
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 shrink-0">
+                                    <i class="fa-solid fa-bullhorn"></i>
+                                </div>
+                                <div class="flex-grow">
+                                    <label class="block text-sm font-medium text-slate-700">Marketing / Ads</label>
+                                    <p class="text-xs text-slate-400">Total campaign cost</p>
+                                </div>
+                                <div class="relative w-32">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <span class="text-slate-400 text-sm currency-symbol">$</span>
+                                    </div>
+                                    <input type="number" id="adCost" class="block w-full rounded-lg border-slate-300 pl-7 py-2 text-sm focus:ring-brand-500 focus:border-brand-500 border bg-slate-50" placeholder="0.00" oninput="calculate()">
+                                </div>
+                            </div>
+
+                            <!-- Misc/Tax -->
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+                                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                                </div>
+                                <div class="flex-grow">
+                                    <label class="block text-sm font-medium text-slate-700">Tax / Transaction Fees</label>
+                                    <p class="text-xs text-slate-400">Platform fees, taxes, etc.</p>
+                                </div>
+                                <div class="relative w-32">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <span class="text-slate-400 text-sm">%</span>
+                                    </div>
+                                    <input type="number" id="taxRate" class="block w-full rounded-lg border-slate-300 pl-7 py-2 text-sm focus:ring-brand-500 focus:border-brand-500 border bg-slate-50" placeholder="0" oninput="calculate()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="resetForm()" class="w-full py-3 rounded-lg border border-slate-300 text-slate-600 font-medium hover:bg-slate-50 transition-colors">
+                        Reset All Fields
+                    </button>
+                </div>
+
+                <!-- Results Section -->
+                <div class="lg:col-span-5">
+                    <div class="lg:sticky lg:top-24 space-y-6">
+                        
+                        <!-- Main Profit Card -->
+                        <div class="bg-slate-900 rounded-2xl shadow-xl p-8 text-white relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-3 opacity-10">
+                                <i class="fa-solid fa-chart-line text-9xl"></i>
+                            </div>
+                            
+                            <h3 class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-1">Net Profit</h3>
+                            <div class="flex items-baseline gap-2 mb-6">
+                                <span class="text-4xl sm:text-5xl font-bold tracking-tight" id="totalProfit">$0.00</span>
+                                <span class="text-emerald-400 text-sm font-medium px-2 py-1 bg-emerald-400/10 rounded-full" id="profitIndicator">
+                                    <i class="fa-solid fa-arrow-trend-up"></i> Profitable
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 border-t border-slate-700 pt-6">
+                                <div>
+                                    <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Margin</p>
+                                    <p class="text-2xl font-semibold text-white" id="profitMargin">0.00%</p>
+                                </div>
+                                <div>
+                                    <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">ROI</p>
+                                    <p class="text-2xl font-semibold text-brand-400" id="roi">0.00%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Breakdown Card -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                            <h3 class="font-semibold text-slate-800 mb-4">Financial Breakdown</h3>
+                            
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-slate-600">Total Revenue</span>
+                                    <span class="font-medium text-slate-900" id="totalRevenue">$0.00</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-slate-600">Total Expenses</span>
+                                    <span class="font-medium text-red-500" id="totalExpenses">-$0.00</span>
+                                </div>
+                                <div class="h-px bg-slate-100 my-2"></div>
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-slate-600 pl-2 border-l-2 border-orange-200">Product Cost</span>
+                                    <span class="text-slate-500" id="breakdownCOGS">$0.00</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-slate-600 pl-2 border-l-2 border-purple-200">Ads & Marketing</span>
+                                    <span class="text-slate-500" id="breakdownAds">$0.00</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-slate-600 pl-2 border-l-2 border-emerald-200">Fees & Taxes</span>
+                                    <span class="text-slate-500" id="breakdownTax">$0.00</span>
+                                </div>
+                            </div>
+
+                            <button onclick="copyResults()" class="mt-6 w-full py-2.5 bg-brand-50 text-brand-700 font-medium rounded-lg hover:bg-brand-100 transition-colors flex justify-center items-center gap-2">
+                                <i class="fa-regular fa-copy"></i> Copy Summary
+                            </button>
+                            <p id="copyFeedback" class="text-center text-xs text-emerald-600 mt-2 hidden">Copied to clipboard!</p>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-slate-500 text-sm">
+                &copy; <span id="year"></span> Profit Pro. Built for entrepreneurs.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Set current year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Sync slider and number input
+        function syncQuantity(source) {
+            const slider = document.getElementById('quantitySlider');
+            const input = document.getElementById('quantityInput');
+            
+            if (source === 'slider') {
+                input.value = slider.value;
+            } else {
+                slider.value = input.value;
+            }
+            calculate();
+        }
+
+        function getVal(id) {
+            return parseFloat(document.getElementById(id).value) || 0;
+        }
+
+        let currentCurrency = 'USD';
+        
+        // Map currency codes to symbols for the input fields
+        const currencySymbols = {
+            'USD': '$', 'EUR': '€', 'GBP': '£', 'JPY': '¥', 
+            'CAD': '$', 'AUD': '$', 'INR': '₹', 'BRL': 'R$',
+            'PHP': '₱'
+        };
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: currentCurrency }).format(num);
+        }
+
+        function updateCurrency() {
+            const selector = document.getElementById('currencySelector');
+            currentCurrency = selector.value;
+            
+            // Update all input field symbols
+            const symbol = currencySymbols[currentCurrency] || '$';
+            document.querySelectorAll('.currency-symbol').forEach(el => {
+                el.textContent = symbol;
+            });
+
+            // Re-calculate to update results
+            calculate();
+        }
+
+        function calculate() {
+            // Inputs
+            const costPrice = getVal('costPrice');
+            const sellingPrice = getVal('sellingPrice');
+            const quantity = parseFloat(document.getElementById('quantityInput').value) || 1;
+            const shipping = getVal('shippingCost'); // Assuming this is per unit if shipping cost > selling price it might be total, lets treat as total flat fee for simplicity or per unit. Let's assume total flat fee for simplicity in this UI context, or user can input total. 
+            // Actually, for better UX in simple calculators, Shipping usually means "Cost to ship THIS batch". Let's treat Shipping and Ads as TOTAL flat costs for the quantity.
+            
+            // However, usually "Shipping" in dropshipping calc is per unit. 
+            // Let's treat Shipping as TOTAL for the batch to keep it flexible (user can multiply themselves) OR per unit?
+            // Let's stick to: Cost Price (Unit), Selling Price (Unit). 
+            // Operational Expenses: Shipping (Total), Ads (Total), Tax (Percentage of Revenue).
+            
+            const totalShipping = getVal('shippingCost'); 
+            const totalAds = getVal('adCost');
+            const taxRate = getVal('taxRate');
+
+            // Calculations
+            const totalRevenue = sellingPrice * quantity;
+            const totalCOGS = costPrice * quantity;
+            const totalTax = totalRevenue * (taxRate / 100);
+            
+            const totalExpenses = totalCOGS + totalShipping + totalAds + totalTax;
+            const netProfit = totalRevenue - totalExpenses;
+            
+            // Avoid division by zero
+            const margin = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+            const roi = totalExpenses > 0 ? (netProfit / totalExpenses) * 100 : 0;
+
+            // Update DOM
+            document.getElementById('totalRevenue').innerText = formatCurrency(totalRevenue);
+            document.getElementById('totalExpenses').innerText = '-' + formatCurrency(totalExpenses);
+            document.getElementById('totalProfit').innerText = formatCurrency(netProfit);
+            
+            document.getElementById('breakdownCOGS').innerText = formatCurrency(totalCOGS);
+            document.getElementById('breakdownAds').innerText = formatCurrency(totalAds + totalShipping); // Grouping fixed costs
+            document.getElementById('breakdownTax').innerText = formatCurrency(totalTax);
+
+            document.getElementById('profitMargin').innerText = margin.toFixed(2) + '%';
+            document.getElementById('roi').innerText = roi.toFixed(2) + '%';
+
+            // Visual Indicators
+            const profitIndicator = document.getElementById('profitIndicator');
+            const totalProfitEl = document.getElementById('totalProfit');
+            
+            if (netProfit >= 0) {
+                totalProfitEl.classList.remove('text-red-400');
+                profitIndicator.className = 'text-emerald-400 text-sm font-medium px-2 py-1 bg-emerald-400/10 rounded-full';
+                profitIndicator.innerHTML = '<i class="fa-solid fa-arrow-trend-up"></i> Profitable';
+            } else {
+                totalProfitEl.classList.add('text-red-400');
+                profitIndicator.className = 'text-red-400 text-sm font-medium px-2 py-1 bg-red-400/10 rounded-full';
+                profitIndicator.innerHTML = '<i class="fa-solid fa-arrow-trend-down"></i> Loss';
+            }
+        }
+
+        function resetForm() {
+            document.querySelectorAll('input').forEach(input => {
+                if(input.id === 'quantitySlider' || input.id === 'quantityInput') {
+                    input.value = 1;
+                } else {
+                    input.value = '';
+                }
+            });
+            calculate();
+        }
+
+        function copyResults() {
+            const profit = document.getElementById('totalProfit').innerText;
+            const margin = document.getElementById('profitMargin').innerText;
+            const roi = document.getElementById('roi').innerText;
+            
+            const text = `Profit Analysis:\nNet Profit: ${profit}\nMargin: ${margin}\nROI: ${roi}`;
+            
+            // Modern Clipboard API
+            if (navigator.clipboard && window.isSecureContext) {
+                 navigator.clipboard.writeText(text);
+            } else {
+                // Fallback
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";
+                textArea.style.left = "-9999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                } catch (err) {
+                    console.error('Unable to copy', err);
+                }
+                document.body.removeChild(textArea);
+            }
+
+            const feedback = document.getElementById('copyFeedback');
+            feedback.classList.remove('hidden');
+            setTimeout(() => {
+                feedback.classList.add('hidden');
+            }, 2000);
+        }
+
+        // Initial Calc
+        calculate();
+    </script>
+</body>
+</html>
